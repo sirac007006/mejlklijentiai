@@ -1,0 +1,82 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>Konverzacije</h1>
+  <p>Praćenje komunikacije sa klijentima</p>
+</div>
+
+<div class="filters-bar">
+  <a href="/conversations" class="btn btn-sm <%= !currentStatus ? 'btn-primary' : 'btn-ghost' %>">Sve</a>
+  <a href="/conversations?status=active" class="btn btn-sm <%= currentStatus === 'active' ? 'btn-primary' : 'btn-ghost' %>">Aktivne</a>
+  <a href="/conversations?status=converted" class="btn btn-sm <%= currentStatus === 'converted' ? 'btn-primary' : 'btn-ghost' %>">Konvertovane</a>
+  <a href="/conversations?status=closed" class="btn btn-sm <%= currentStatus === 'closed' ? 'btn-primary' : 'btn-ghost' %>">Zatvorene</a>
+</div>
+
+<div class="card">
+  <div class="card-body" style="padding: 0;">
+    <% if (conversations.length > 0) { %>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Biznis</th>
+              <th>Profesija</th>
+              <th>Lokacija</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Poruke</th>
+              <th>Zadnja poruka</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% conversations.forEach(c => { %>
+              <tr>
+                <td><strong><%= c.business_name %></strong></td>
+                <td><span class="badge badge-neutral"><%= c.profession %></span></td>
+                <td><%= c.city %>, <%= c.country %></td>
+                <td style="font-family: var(--font-mono); font-size: 12px;"><%= c.email %></td>
+                <td>
+                  <% if (c.status === 'converted') { %>
+                    <span class="badge badge-success">🎉 Konvertovan</span>
+                  <% } else if (c.status === 'active') { %>
+                    <span class="badge badge-info">Aktivna</span>
+                  <% } else { %>
+                    <span class="badge badge-neutral">Zatvorena</span>
+                  <% } %>
+                </td>
+                <td><span class="badge badge-accent"><%= c.message_count || 0 %></span></td>
+                <td>
+                  <% if (c.last_message) { %>
+                    <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--text-secondary);">
+                      <% if (c.last_sender === 'us') { %>
+                        <span style="color: var(--accent-light);">Ti:</span>
+                      <% } else { %>
+                        <span style="color: var(--success);">Klijent:</span>
+                      <% } %>
+                      <%= c.last_message.substring(0, 60) %>...
+                    </div>
+                    <div style="font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); margin-top: 2px;">
+                      <%= c.last_message_at ? new Date(c.last_message_at).toLocaleDateString('sr-Latn', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '' %>
+                    </div>
+                  <% } %>
+                </td>
+                <td>
+                  <a href="/conversations/<%= c.uid %>" class="btn btn-sm btn-ghost">Otvori →</a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-state-icon">💬</div>
+        <h3>Nema konverzacija</h3>
+        <p>Konverzacije će se pojaviti kad biznisi odgovore na mejlove.</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

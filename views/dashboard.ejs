@@ -1,0 +1,214 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <p>Pregled outreach kampanje u realnom vremenu</p>
+</div>
+
+<!-- METRIC CARDS -->
+<div class="metrics-grid">
+  <div class="metric-card">
+    <div class="metric-label">Pronađeno biznisa</div>
+    <div class="metric-value accent" id="total-found"><%= stats.overview.totalFound || 0 %></div>
+    <div class="metric-sub"><%= stats.overview.withoutWebsite || 0 %> bez sajta</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Mejlova poslato</div>
+    <div class="metric-value info" id="emails-sent"><%= stats.overview.emailsSent || 0 %></div>
+    <div class="metric-sub"><%= stats.overview.withEmail || 0 %> sa email-om</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Odgovorilo</div>
+    <div class="metric-value warning" id="responded"><%= stats.overview.responded || 0 %></div>
+    <div class="metric-sub" id="response-rate"><%= stats.overview.responseRate || '0.0' %>% response rate</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Zainteresovano</div>
+    <div class="metric-value success" id="interested"><%= stats.overview.interested || 0 %></div>
+    <div class="metric-sub" id="conversion-rate"><%= stats.overview.conversionRate || '0.0' %>% conversion</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Aktivne konverzacije</div>
+    <div class="metric-value" style="color: var(--accent-light);"><%= stats.activeConversations || 0 %></div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-label">Konvertovano</div>
+    <div class="metric-value success"><%= stats.convertedConversations || 0 %></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- PO DRŽAVAMA -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Po državama</h2>
+    </div>
+    <div class="card-body">
+      <% if (stats.byCountry && stats.byCountry.length > 0) { %>
+        <ul class="breakdown-list">
+          <% stats.byCountry.forEach(c => { %>
+            <li class="breakdown-item">
+              <span class="breakdown-name">
+                <% if (c.country === 'Crna Gora') { %>🇲🇪
+                <% } else if (c.country === 'Srbija') { %>🇷🇸
+                <% } else if (c.country.includes('Bosna')) { %>🇧🇦
+                <% } else if (c.country === 'Hrvatska') { %>🇭🇷
+                <% } %>
+                <%= c.country %>
+              </span>
+              <div class="breakdown-bar-wrap">
+                <div class="progress-bar">
+                  <div class="progress-fill accent" style="width: <%= stats.overview.totalFound > 0 ? (c.found / stats.overview.totalFound * 100) : 0 %>%"></div>
+                </div>
+              </div>
+              <span class="breakdown-value"><%= c.found %> / <%= c.emailed %> sent</span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <div class="empty-state">
+          <p>Nema podataka. Pokreni scraper prvo.</p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- AKTIVNOST -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Nedavna aktivnost</h2>
+    </div>
+    <div class="card-body">
+      <% if (recentActivity && recentActivity.length > 0) { %>
+        <% recentActivity.slice(0, 10).forEach(a => { %>
+          <div class="activity-item">
+            <div class="activity-icon <%= a.type === 'email_sent' ? 'sent' : 'response' %>">
+              <% if (a.type === 'email_sent') { %>📧<% } else { %>💬<% } %>
+            </div>
+            <div class="activity-text">
+              <div class="activity-title"><%= a.title %></div>
+              <div class="activity-detail"><%= a.detail %></div>
+            </div>
+            <span class="activity-time"><%= a.date ? new Date(a.date).toLocaleDateString('sr-Latn', {day: 'numeric', month: 'short'}) : '' %></span>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="empty-state">
+          <p>Još nema aktivnosti.</p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- PO PROFESIJAMA -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Top profesije</h2>
+    </div>
+    <div class="card-body">
+      <% if (stats.byProfession && stats.byProfession.length > 0) { %>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Profesija</th>
+                <th>Pronađeno</th>
+                <th>Poslato</th>
+                <th>Odgovori</th>
+                <th>Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% stats.byProfession.slice(0, 10).forEach(p => { %>
+                <tr>
+                  <td><strong><%= p.profession %></strong></td>
+                  <td><span class="badge badge-neutral"><%= p.found %></span></td>
+                  <td><span class="badge badge-info"><%= p.emailed %></span></td>
+                  <td><span class="badge badge-success"><%= p.responded %></span></td>
+                  <td>
+                    <span class="badge badge-accent">
+                      <%= p.emailed > 0 ? ((p.responded / p.emailed) * 100).toFixed(0) : 0 %>%
+                    </span>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state"><p>Nema podataka.</p></div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- PO GRADOVIMA -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Top gradovi</h2>
+    </div>
+    <div class="card-body">
+      <% if (stats.byCity && stats.byCity.length > 0) { %>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Grad</th>
+                <th>Pronađeno</th>
+                <th>Poslato</th>
+                <th>Odgovori</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% stats.byCity.slice(0, 10).forEach(c => { %>
+                <tr>
+                  <td><strong><%= c.city %></strong> <span style="color: var(--text-muted); font-size: 11px;"><%= c.country %></span></td>
+                  <td><%= c.found %></td>
+                  <td><%= c.emailed %></td>
+                  <td><%= c.responded %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state"><p>Nema podataka.</p></div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- ZAINTERESOVANI KLIJENTI -->
+<% const converted = conversations.filter(c => c.status === 'converted'); %>
+<% if (converted.length > 0) { %>
+<div class="card" style="margin-bottom: 28px; border-color: rgba(0, 184, 148, 0.3);">
+  <div class="card-header" style="background: var(--success-bg);">
+    <h2>🎉 Zainteresovani klijenti</h2>
+    <span class="badge badge-success"><%= converted.length %></span>
+  </div>
+  <div class="card-body">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>Biznis</th><th>Profesija</th><th>Grad</th><th>Email</th><th>Poruke</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% converted.forEach(c => { %>
+            <tr>
+              <td><strong><%= c.business_name %></strong></td>
+              <td><%= c.profession %></td>
+              <td><%= c.city %></td>
+              <td style="font-family: var(--font-mono); font-size: 12px;"><%= c.email %></td>
+              <td><span class="badge badge-accent"><%= c.message_count %></span></td>
+              <td><a href="/conversations/<%= c.uid %>" class="btn btn-sm btn-ghost">Pogledaj →</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<%- include('partials/footer') %>

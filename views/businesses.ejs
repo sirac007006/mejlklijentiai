@@ -1,0 +1,143 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>Biznisi</h1>
+  <p><%= total %> ukupno pronađeno</p>
+</div>
+
+<!-- FILTERS -->
+<form id="filterForm" method="GET" action="/businesses">
+  <div class="filters-bar">
+    <input type="text" name="search" id="searchInput" class="filter-input" placeholder="Pretraži po imenu, gradu, emailu..." value="<%= filters.search || '' %>">
+    
+    <select name="status" class="filter-select" onchange="this.form.submit()">
+      <option value="">Svi statusi</option>
+      <option value="no-website" <%= filters.status === 'no-website' ? 'selected' : '' %>>Bez sajta</option>
+      <option value="waiting" <%= filters.status === 'waiting' ? 'selected' : '' %>>Čekaju mejl</option>
+      <option value="sent" <%= filters.status === 'sent' ? 'selected' : '' %>>Mejl poslat</option>
+      <option value="responded" <%= filters.status === 'responded' ? 'selected' : '' %>>Odgovorili</option>
+      <option value="interested" <%= filters.status === 'interested' ? 'selected' : '' %>>Zainteresovani</option>
+    </select>
+    
+    <select name="country" class="filter-select" onchange="this.form.submit()">
+      <option value="">Sve države</option>
+      <% Object.keys(cities).forEach(c => { %>
+        <option value="<%= c %>" <%= filters.country === c ? 'selected' : '' %>><%= c %></option>
+      <% }) %>
+    </select>
+    
+    <select name="profession" class="filter-select" onchange="this.form.submit()">
+      <option value="">Sve profesije</option>
+      <% professions.forEach(p => { %>
+        <option value="<%= p.id %>" <%= filters.profession === p.id ? 'selected' : '' %>><%= p.name %></option>
+      <% }) %>
+    </select>
+    
+    <a href="/businesses" class="btn btn-ghost btn-sm">Očisti filtere</a>
+  </div>
+</form>
+
+<!-- TABLE -->
+<div class="card">
+  <div class="card-body" style="padding: 0;">
+    <% if (businesses.length > 0) { %>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Biznis</th>
+              <th>Profesija</th>
+              <th>Grad</th>
+              <th>Kontakt</th>
+              <th>Web</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% businesses.forEach(b => { %>
+              <tr>
+                <td>
+                  <strong><%= b.name %></strong>
+                  <% if (b.rating) { %>
+                    <span style="color: var(--warning); font-size: 11px; margin-left: 4px;">★ <%= b.rating %></span>
+                  <% } %>
+                </td>
+                <td><span class="badge badge-neutral"><%= b.profession %></span></td>
+                <td>
+                  <%= b.city %>
+                  <span style="color: var(--text-muted); font-size: 11px;"><%= b.country %></span>
+                </td>
+                <td style="font-size: 12px;">
+                  <% if (b.email) { %>
+                    <div><a href="mailto:<%= b.email %>" style="color: var(--info); text-decoration: none;">📧 <%= b.email %></a></div>
+                  <% } %>
+                  <% if (b.phone) { %>
+                    <div style="color: var(--text-secondary);">📱 <%= b.phone %></div>
+                  <% } %>
+                  <% if (b.facebook) { %>
+                    <a href="<%= b.facebook %>" target="_blank" style="color: #4267B2; text-decoration: none; font-size: 11px;">📘 Facebook</a>
+                  <% } %>
+                  <% if (b.instagram) { %>
+                    <a href="<%= b.instagram %>" target="_blank" style="color: #E1306C; text-decoration: none; font-size: 11px; margin-left: 6px;">📸 Instagram</a>
+                  <% } %>
+                  <% if (!b.email && !b.phone && !b.facebook && !b.instagram) { %>
+                    <span style="color: var(--text-muted);">—</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (b.has_website) { %>
+                    <span class="dot dot-success"></span>Da
+                  <% } else { %>
+                    <span class="dot dot-danger"></span>Ne
+                  <% } %>
+                </td>
+                <td>
+                  <% if (b.interested === true) { %>
+                    <span class="badge badge-success">Zainteresovan</span>
+                  <% } else if (b.interested === false) { %>
+                    <span class="badge badge-danger">Odbio</span>
+                  <% } else if (b.responded) { %>
+                    <span class="badge badge-warning">Odgovorio</span>
+                  <% } else if (b.email_sent) { %>
+                    <span class="badge badge-info">Mejl poslat</span>
+                  <% } else if (b.email && !b.has_website) { %>
+                    <span class="badge badge-accent">Čeka mejl</span>
+                  <% } else if (!b.has_website && !b.email && (b.phone || b.facebook || b.instagram)) { %>
+                    <span class="badge badge-warning">Ima kontakt</span>
+                  <% } else if (!b.has_website) { %>
+                    <span class="badge badge-neutral">Bez kontakta</span>
+                  <% } else { %>
+                    <span class="badge badge-neutral">Ima sajt</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-state-icon">🔍</div>
+        <h3>Nema rezultata</h3>
+        <p>Pokreni scraper sa <code>node index.js scrape</code> ili promijeni filtere.</p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<!-- PAGINATION -->
+<% if (totalPages > 1) { %>
+  <div class="pagination">
+    <% if (page > 1) { %>
+      <a href="/businesses?page=<%= page - 1 %>&search=<%= filters.search || '' %>&status=<%= filters.status || '' %>&country=<%= filters.country || '' %>&profession=<%= filters.profession || '' %>">← Prethodno</a>
+    <% } %>
+    <% for (let i = Math.max(1, page - 2); i <= Math.min(totalPages, page + 2); i++) { %>
+      <a href="/businesses?page=<%= i %>&search=<%= filters.search || '' %>&status=<%= filters.status || '' %>&country=<%= filters.country || '' %>&profession=<%= filters.profession || '' %>" class="<%= i === page ? 'active' : '' %>"><%= i %></a>
+    <% } %>
+    <% if (page < totalPages) { %>
+      <a href="/businesses?page=<%= page + 1 %>&search=<%= filters.search || '' %>&status=<%= filters.status || '' %>&country=<%= filters.country || '' %>&profession=<%= filters.profession || '' %>">Sledeće →</a>
+    <% } %>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

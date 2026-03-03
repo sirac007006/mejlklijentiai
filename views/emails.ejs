@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+
+<div class="page-header">
+  <h1>Email Log</h1>
+  <p>Istorija svih poslatih mejlova</p>
+</div>
+
+<div class="card">
+  <div class="card-body" style="padding: 0;">
+    <% if (emails.length > 0) { %>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Biznis</th>
+              <th>Prima</th>
+              <th>Subject</th>
+              <th>Status</th>
+              <th>Datum</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% emails.forEach(e => { %>
+              <tr>
+                <td><strong><%= e.business_name %></strong></td>
+                <td style="font-family: var(--font-mono); font-size: 12px;"><%= e.to_email %></td>
+                <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  <%= e.subject %>
+                </td>
+                <td>
+                  <% if (e.status === 'sent') { %>
+                    <span class="badge badge-success">Poslat</span>
+                  <% } else { %>
+                    <span class="badge badge-danger" title="<%= e.error || '' %>">Greška</span>
+                  <% } %>
+                </td>
+                <td style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); white-space: nowrap;">
+                  <%= e.sent_at ? new Date(e.sent_at).toLocaleString('sr-Latn', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '' %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <div class="empty-state-icon">📧</div>
+        <h3>Nema poslatih mejlova</h3>
+        <p>Pošalji mejlove sa <code>node index.js send</code></p>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

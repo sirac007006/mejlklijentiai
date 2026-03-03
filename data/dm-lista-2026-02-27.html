@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Webkutak DM Lista - 27. 2. 2026.</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --card: #16161f;
+      --border: #2a2a3a;
+      --text: #e8e8f0;
+      --muted: #6a6a80;
+      --accent: #6c5ce7;
+      --accent-light: #a29bfe;
+      --success: #00b894;
+      --ig-pink: #E1306C;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); padding: 32px; }
+    
+    .header { margin-bottom: 32px; }
+    .header h1 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .header p { color: var(--muted); font-size: 14px; }
+    
+    .stats-bar {
+      display: flex; gap: 24px; margin-bottom: 28px; padding: 16px 20px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    }
+    .stat { text-align: center; }
+    .stat-value { font-size: 24px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+    .stat-value.accent { color: var(--accent-light); }
+    .stat-value.success { color: var(--success); }
+    .stat-value.pink { color: var(--ig-pink); }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+    
+    .progress-wrap { margin-bottom: 28px; }
+    .progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--success); border-radius: 3px; transition: width 0.3s; }
+    .progress-text { font-size: 12px; color: var(--muted); margin-top: 4px; font-family: 'JetBrains Mono', monospace; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    thead th {
+      padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px;
+      border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02);
+    }
+    tbody td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 13px; }
+    tbody tr:hover { background: rgba(255,255,255,0.02); }
+    tbody tr:last-child td { border-bottom: none; }
+    
+    .num { color: var(--muted); font-family: 'JetBrains Mono', monospace; width: 40px; }
+    .meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .ig-link { color: var(--ig-pink); text-decoration: none; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .ig-link:hover { text-decoration: underline; }
+    .no-ig { color: var(--muted); font-size: 12px; }
+    
+    .msg-cell { max-width: 400px; }
+    .msg-text {
+      font-size: 13px; line-height: 1.5; padding: 10px 14px; margin-bottom: 8px;
+      background: rgba(108, 92, 231, 0.08); border: 1px solid rgba(108, 92, 231, 0.2);
+      border-radius: 8px; white-space: pre-wrap;
+    }
+    .copy-btn {
+      padding: 4px 12px; font-size: 11px; font-family: 'DM Sans', sans-serif;
+      background: var(--accent); color: white; border: none; border-radius: 5px;
+      cursor: pointer; font-weight: 500; transition: 0.15s;
+    }
+    .copy-btn:hover { background: var(--accent-light); }
+    .copy-btn.copied { background: var(--success); }
+    
+    .done-btn {
+      width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border);
+      background: transparent; color: var(--muted); cursor: pointer; font-size: 16px;
+      transition: 0.15s;
+    }
+    .done-btn:hover { border-color: var(--success); color: var(--success); }
+    
+    tr.done { opacity: 0.35; }
+    tr.done .done-btn { background: var(--success); border-color: var(--success); color: white; }
+    
+    .tip { margin-top: 24px; padding: 14px 18px; background: rgba(108,92,231,0.08); border: 1px solid rgba(108,92,231,0.2); border-radius: 8px; font-size: 13px; color: var(--muted); }
+    .tip strong { color: var(--accent-light); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📸 Instagram DM Lista</h1>
+    <p>Generisano: 27. 2. 2026. 19:55:41 · 9 poruka spremno</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-value accent">9</div>
+      <div class="stat-label">Ukupno</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value pink">0</div>
+      <div class="stat-label">Sa Instagram-om</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" style="color: var(--muted);">9</div>
+      <div class="stat-label">Bez IG</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value success" id="done-count">0</div>
+      <div class="stat-label">Poslato</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progress" style="width: 0%"></div></div>
+    <div class="progress-text" id="progress-text">0 / 0 poslato</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Biznis</th>
+        <th>Instagram</th>
+        <th>Poruka</th>
+        <th>✓</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+    <tr class="dm-row" id="row-0">
+      <td class="num">1</td>
+      <td>
+        <strong>Berbernica 081</strong>
+        <div class="meta">Frizeri · Podgorica</div>
+      </td>
+      <td>
+        <span class="no-ig">Nije nađen</span>
+      </td>
+      <td class="msg-cell">
+        <div class="msg-text" id="msg-0">Zdravo! Primijetio sam da Berbernica 081 nema svoj web sajt. Bavimo se izradom sajtova za frizeri i mislim da bi vam dosta značio. Pogledajte naše radove na @webkutak pa javite ako vas zanima. Marko</div>
+        <button class="copy-btn" onclick="copyMsg(0)">📋 Kopiraj</button>
+      </td>
+      <td>
+        <button class="done-btn" onclick="markDone(0)">✓</button>
+      </td>
+    </tr>
+  
+    <tr class="dm-row" id="row-1">
+      <td class="num">2</td>
+      <td>
+        <strong>FEM Hair Studio</strong>
+        <div class="meta">Frizeri · Podgorica</div>
+      </td>
+      <td>
+        <span class="no-ig">Nije nađen</span>
+      </td>
+      <td class="msg-cell">
+        <div class="msg-text" id="msg-1">Zdravo! Primijetio sam da FEM Hair Studio nema svoj web sajt. Bavimo se izradom sajtova za frizeri i mislim da bi vam dosta značio. Pogledajte naše radove na @webkutak pa javite ako vas zanima. Marko</div>
+        <button class="copy-btn" onclick="copyMsg(1)">📋 Kopiraj</button>
+      </td>
+      <td>
+        <button class="done-btn" onclick="markDone(1)">✓</button>
+      </td>
+    </tr>
+  
+    <tr class="dm-row" id="row-2">
+      <td class="num">3</td>
+      <td>
+        <strong>MUŠKI FRIZERSKI STUDIO ĐIKA</strong>
+        <div class="meta">Frizeri · Podgorica</div>
+      </td>
+      <td>
+        <span class="no-ig">Nije nađen</span>
+      </td>
+      <td class="msg-cell">
+        <div class="msg-text" id="msg-2">Zdravo! Primijetio sam da MUŠKI FRIZERSKI STUDIO ĐIKA nema svoj web sajt. Bavimo se izradom sajtova za frizeri i mislim da bi vam dosta značio. Pogledajte naše radove na @webkutak pa javite ako vas zanima. Marko</div>
+        <button class="copy-btn" onclick="copyMsg(2)">📋 Kopiraj</button>
+      </td>
+      <td>
+        <button class="done-btn" onclick="markDone(2)">✓</button>
+      </td>
+    </tr>
+  
+    <tr class="dm-row" id="row-3">
+      <td class="num">4</td>
+      <td>
+        <strong>Modni Studio W</strong>
+        <div class="meta">Frizeri · Podgorica</div>
+      </td>
+      <td>
+        <span class="no-ig">Nije nađen</span>
+      </td>
+      <td class="msg-cell">
+        <div class="msg-text" id="msg-3">Zdravo! Primijetio sam da Modni Studio W nema svoj web sajt. Bavimo se izradom sajtova za frizeri i mislim da bi vam dosta značio. Pogledajte naše radove na @webkutak pa javite ako vas zanima. Marko</div>
+        <button class="copy-btn" onclick="copyMsg(3)">📋 Kopiraj</button>
+      </td>
+      <td>
+        <button class="done-btn" onclick="markDone(3)">✓</button>
+      </td>
+    </tr>
+  
+    <tr class="dm-row" id="row-4">
+      <td class="num">5</td>
+      <td>
+        <strong>Mitzy Hair Space</strong>
+        <div class="meta">Frizeri · Podgorica</div>
+      </td>
+      <td>
+        <span class="no-ig">Nije nađen</span>
+      </td>
+      <td class="msg-cell">
+        <div class="msg-text" id="msg-4">Zdravo! Primijetio sam da Mitzy Hair Space nema svoj web sajt. Bavimo se izradom sajtova za frizeri i mislim da bi vam dosta značio. Pogledajte naše radove na @webkutak pa javite ako vas zanima. Marko</div>
+        <button class="copy-btn" onclick="copyMsg(4)">📋 Kopiraj</button>
+      </td>
+      <td>
+        <button class="done-btn" onclick="markDone(4)">✓</button>
+      </td>
+    </tr>
+  
+    <tr class="dm-row" id="row-5">
+      <td class="num">6</td>
+      <td>
+        <strong>Frizerski salon Miljan (Barber Shop) Podgorica</strong>
+        <div class="meta">Frizeri · Podgorica</div>
+      </td>
+      <td>
+        <span class="no-ig">Nije nađen</span>
+      </td>
+      <td class="msg-cell">
+        <div class="msg-text" id="msg-5">Zdravo! Primijetio sam da Frizerski salon Miljan (Barber Shop) Podgorica nema svoj web sajt. Bavimo se izradom sajtova za frizeri i mislim da bi vam dosta značio. Pogledajte naše radove na @webkutak pa javite ako vas zanima. Marko</div>
+        <button class="copy-btn" onclick="copyMsg(5)">📋 Kopiraj</button>
+      </td>
+      <td>
+        <button class="done-btn" onclick="markDone(5)">✓</button>
+      </td>
+    </tr>
+  
+    <tr class="dm-row" id="row-6">
+      <td class="num">7</td>
+      <td>
+        <strong>Studio DI</strong>
+        <div class="meta">Frizeri · Podgorica</div>
+      </td>
+      <td>
+        <span class="no-ig">Nije nađen</span>
+      </td>
+      <td class="msg-cell">
+        <div class="msg-text" id="msg-6">Zdravo! Primijetio sam da Studio DI nema svoj web sajt. Bavimo se izradom sajtova za frizeri i mislim da bi vam dosta značio. Pogledajte naše radove na @webkutak pa javite ako vas zanima. Marko</div>
+        <button class="copy-btn" onclick="copyMsg(6)">📋 Kopiraj</button>
+      </td>
+      <td>
+        <button class="done-btn" onclick="markDone(6)">✓</button>
+      </td>
+    </tr>
+  
+    <tr class="dm-row" id="row-7">
+      <td class="num">8</td>
+      <td>
+        <strong>Hair studio Edo - barber shop</strong>
+        <div class="meta">Frizeri · Podgorica</div>
+      </td>
+      <td>
+        <span class="no-ig">Nije nađen</span>
+      </td>
+      <td class="msg-cell">
+        <div class="msg-text" id="msg-7">Zdravo! Primijetio sam da Hair studio Edo - barber shop nema svoj web sajt. Bavimo se izradom sajtova za frizeri i mislim da bi vam dosta značio. Pogledajte naše radove na @webkutak pa javite ako vas zanima. Marko</div>
+        <button class="copy-btn" onclick="copyMsg(7)">📋 Kopiraj</button>
+      </td>
+      <td>
+        <button class="done-btn" onclick="markDone(7)">✓</button>
+      </td>
+    </tr>
+  
+    <tr class="dm-row" id="row-8">
+      <td class="num">9</td>
+      <td>
+        <strong>Frizerski salon Better Look</strong>
+        <div class="meta">Frizeri · Podgorica</div>
+      </td>
+      <td>
+        <span class="no-ig">Nije nađen</span>
+      </td>
+      <td class="msg-cell">
+        <div class="msg-text" id="msg-8">Zdravo! Primijetio sam da Frizerski salon Better Look nema svoj web sajt. Bavimo se izradom sajtova za frizeri i mislim da bi vam dosta značio. Pogledajte naše radove na @webkutak pa javite ako vas zanima. Marko</div>
+        <button class="copy-btn" onclick="copyMsg(8)">📋 Kopiraj</button>
+      </td>
+      <td>
+        <button class="done-btn" onclick="markDone(8)">✓</button>
+      </td>
+    </tr>
+  
+    </tbody>
+  </table>
+
+  <div class="tip">
+    <strong>Kako koristiti:</strong> Klikni "📋 Kopiraj" → otvori Instagram profil → pošalji DM → klikni ✓.
+    Poruke su lokalno sačuvane, možeš zatvoriti i otvoriti ponovo.
+  </div>
+
+  <script>
+    const total = 0;
+    let doneCount = 0;
+
+    // Učitaj stanje iz localStorage
+    try {
+      const saved = JSON.parse(localStorage.getItem('dm-done-2026-02-27') || '[]');
+      saved.forEach(i => {
+        const row = document.getElementById('row-' + i);
+        if (row) { row.classList.add('done'); doneCount++; }
+      });
+      updateProgress();
+    } catch(e) {}
+
+    function copyMsg(i) {
+      const text = document.getElementById('msg-' + i).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.querySelectorAll('.copy-btn')[i];
+        btn.textContent = '✅ Kopirano!';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = '📋 Kopiraj'; btn.classList.remove('copied'); }, 2000);
+      });
+    }
+
+    function markDone(i) {
+      const row = document.getElementById('row-' + i);
+      row.classList.toggle('done');
+      
+      // Sačuvaj u localStorage
+      const saved = [];
+      document.querySelectorAll('tr.done').forEach(r => {
+        const num = parseInt(r.id.replace('row-', ''));
+        saved.push(num);
+      });
+      localStorage.setItem('dm-done-2026-02-27', JSON.stringify(saved));
+      
+      doneCount = saved.length;
+      updateProgress();
+    }
+
+    function updateProgress() {
+      document.getElementById('done-count').textContent = doneCount;
+      document.getElementById('progress').style.width = (total > 0 ? (doneCount / total * 100) : 0) + '%';
+      document.getElementById('progress-text').textContent = doneCount + ' / ' + total + ' poslato';
+    }
+  </script>
+</body>
+</html>
